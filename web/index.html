@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReMemory AI — Студія доказової реконструкції спадщини</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/styles/tokens.css" />
+  <link rel="stylesheet" href="/static/styles/layout.css" />
+  <link rel="stylesheet" href="/static/styles/components.css" />
+</head>
+<body data-domain="mosaic">
+  <a class="skip-link" href="#studio-canvas">Перейти до робочого полотна</a>
+  <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Icon sprite -->
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <defs>
+      <linearGradient id="brand-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8fd0ff" /><stop offset="1" stop-color="#3f82e8" />
+      </linearGradient>
+    </defs>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-7-7 7 7 7" /></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10.5 4.3 4.3 0 0 1 17.5 19H7Zm2.5-5.5 2 2 3.5-3.7" /></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="m5 4 15 6.5-6.3 2.2L11.5 19 5 4Z" /></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5.500a1.5 1.5 0 0 1 3 0V13v-3a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-1.500a6 6 0 0 1-4.7-2.300L4 14.500a1.5 1.5 0 0 1 2.3-1.900L8 14.5" /></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M19.5 12.500A7.5 7.5 0 1 1 14 5.300M14 2v5h5" /></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="m3 15.5 12.5-12.5 5.5 5.500L8.5 21 3 15.500Zm4-4 2 2m1-5 2.5 2.500m.5-5.5 2 2" /></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 3v18M9 6H4v12h5m6-12h5v12h-5" /></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v9l-8 4-8-4V8Zm0 0 8 4 8-4m-8 4v9" /></symbol>
+    <symbol id="i-panels" viewBox="0 0 24 24"><path d="M4 5h16v14H4V5Zm5 0v14m6-14v14" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.500L19 7.5" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 20 1-4.500L16.5 4l3.5 3.500L8.5 19 4 20Zm10-13.5 3.5 3.5" /></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM20 20l-4.8-4.8" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7L7 5Z" /></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7" /></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="m4 7 16-3v16L4 17V7Z" /></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19L12 4Zm0 6v4.500m0 2.500v.5" /></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7v-6Z" /></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" /></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3" /></symbol>
+  </svg>
+
+  <div class="studio-shell">
+    <!-- Artwork surface: fills the window, panels float above it -->
+    <section class="canvas-stage" id="studio-canvas" tabindex="0" aria-label="Робоче полотно реконструкції">
+      <div id="canvas-viewport" class="canvas-viewport hidden">
+        <canvas id="main-canvas"></canvas>
+        <svg id="overlay-svg" class="overlay-svg" aria-hidden="true"></svg>
+        <div id="canvas-tags" class="canvas-tags"></div>
+
+        <div id="compare-curtain" class="compare-curtain hidden" role="slider" aria-label="Межа порівняння: ліворуч архів, праворуч поточний стан" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+          <div class="curtain-line"></div>
+          <div class="curtain-handle" aria-hidden="true"><svg class="icon"><use href="#i-compare" /></svg></div>
+          <span class="curtain-badge left">Архівний оригінал</span>
+          <span class="curtain-badge right" id="curtain-right-label">Поточна збірка</span>
+        </div>
+
+        <div id="hypothesis-banner" class="hypothesis-banner hidden">Гіпотетичний шар • 0% у підтвердженому покритті</div>
+      </div>
+
+      <div id="canvas-empty-state" class="empty-stage glass-panel">
+        <h1 class="empty-title" id="empty-title">Почніть із архівного фото</h1>
+        <p class="empty-desc" id="empty-desc">
+          Створіть проєкт, додайте еталон (JPEG або PNG до 15 МБ), а потім фото уламків на матовому тлі. Файли можна перетягнути просто сюди.
+        </p>
+        <div class="empty-actions">
+          <button id="btn-empty-new-project" type="button" class="btn btn-ghost">Проєкти</button>
+          <button id="btn-empty-fragments" type="button" class="btn btn-ghost hidden">Додати уламки без архіву</button>
+          <button id="btn-empty-upload-ref" type="button" class="btn btn-primary hidden">Завантажити еталон</button>
+          <button id="btn-empty-neighbours" type="button" class="btn btn-primary hidden">Знайти сусідні уламки</button>
+        </div>
+      </div>
+    </section>
+
+    <svg id="beam-svg" class="beam-svg faded" aria-hidden="true"></svg>
+
+    <!-- Top floating island -->
+    <header class="top-island glass-panel">
+      <div class="island-start">
+      <span class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M11 20 V13 C11 11.9 11.9 11 13 11 H20" stroke="#88ECD0" stroke-width="3" stroke-linecap="round" opacity="0.88" />
+          <path d="M44 11 H51 C52.1 11 53 11.9 53 13 V20" stroke="#88ECD0" stroke-width="3" stroke-linecap="round" opacity="0.88" />
+          <path d="M11 44 V51 C11 52.1 11.9 53 13 53 H20" stroke="#F9DE98" stroke-width="3" stroke-linecap="round" opacity="0.78" />
+          <path d="M44 53 H51 C52.1 53 53 52.1 53 51 V44" stroke="#F9DE98" stroke-width="3" stroke-linecap="round" opacity="0.78" />
+          <path d="M21 20 V35 L32 45 L43 35 V20" stroke="#F9DE98" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M32 17 V45" stroke="#94E6FC" stroke-width="4.2" stroke-linecap="round" />
+          <path d="M21 31 H27.5" stroke="#94E6FC" stroke-width="3" stroke-linecap="round" />
+          <path d="M36.5 31 H43" stroke="#94E6FC" stroke-width="3" stroke-linecap="round" />
+          <circle cx="32" cy="31" r="2.4" fill="#F9DE98" />
+        </svg>
+        <span class="brand-name">ReMemory AI</span>
+      </span>
+      <button id="btn-lang" class="lang-toggle" type="button" title="Мова інтерфейсу" aria-label="Мова інтерфейсу: UA / EN"><span data-lang="uk">UA</span><i aria-hidden="true">/</i><span data-lang="en">EN</span></button>
+      <button id="btn-project-menu" class="project-btn" type="button" aria-haspopup="dialog" title="Відкрити або створити проєкт">
+        <span class="project-title" id="header-project-title">Оберіть проєкт</span>
+        <span class="project-meta" id="header-project-meta"></span>
+      </button>
+      </div>
+
+      <nav class="segmented" id="nav-main" aria-label="Режими перегляду">
+        <button type="button" class="seg-btn" data-view="original">Оригінал</button>
+        <button type="button" class="seg-btn" data-view="canvas">Полотно</button>
+        <button type="button" class="seg-btn" data-view="audit">Аудит втрат</button>
+        <button type="button" class="seg-btn" data-view="ransac" title="Докази RANSAC">Докази</button>
+      </nav>
+
+      <nav class="segmented hidden" id="nav-audit" aria-label="Шари аудиту">
+        <button type="button" class="seg-btn seg-back" data-view="canvas" aria-label="Повернутися до полотна" title="Повернутися до полотна"><svg class="icon"><use href="#i-back" /></svg></button>
+        <button type="button" class="seg-btn" data-focus="fact"><span class="dot dot-fact"></span>Факт</button>
+        <button type="button" class="seg-btn" data-focus="loss"><span class="dot dot-loss"></span>Аудит втрат</button>
+        <button type="button" class="seg-btn" data-focus="hyp"><span class="dot dot-hyp"></span>Гіпотеза</button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="split-btn">
+          <button id="btn-export-pdf" class="split-main" type="button"><svg class="icon"><use href="#i-download" /></svg>Експорт PDF</button>
+          <details class="menu" id="export-menu">
+            <summary aria-label="Інші формати та налаштування"><svg class="icon icon-down"><use href="#i-chevron" /></svg></summary>
+            <div class="menu-pop glass-panel">
+              <button id="btn-open-export-summary" type="button">Підсумок експорту…</button>
+              <button id="btn-export-png" type="button">Збірка, PNG</button>
+              <button id="btn-export-json" type="button">Протокол, JSON</button>
+              <button id="btn-print-browser" type="button">Друк із браузера</button>
+              <button id="btn-open-audit-log" type="button">Журнал рішень</button>
+              <button id="btn-toggle-motion" type="button" aria-pressed="false">Рух: увімкнено</button>
+            </div>
+          </details>
+        </div>
+        <span class="save-pill" id="save-pill" role="status"><svg class="icon"><use href="#i-cloud" /></svg><span id="save-status-text">Збережено</span></span>
+      </div>
+    </header>
+
+    <!-- Left rail: canvas mode -->
+    <aside class="left-rail" id="left-rail" aria-label="Телеметрія">
+      <div id="telemetry" class="telemetry"></div>
+
+      <section id="planes-panel" class="glass-panel rail-card only-building" aria-labelledby="planes-heading">
+        <div class="card-head">
+          <h2 id="planes-heading" class="card-title">Площини фасаду</h2>
+          <button id="btn-draw-plane" type="button" class="link-btn">Окреслити</button>
+        </div>
+        <ul id="planes-list" class="planes-list"></ul>
+        <div id="plane-draw-controls" class="plane-draw-controls hidden">
+          <input id="plane-label-input" type="text" maxlength="40" placeholder="Стіна A" aria-label="Мітка площини" />
+          <span class="note" id="plane-points-counter"></span>
+          <div class="btn-row">
+            <button id="btn-cancel-plane" type="button" class="btn btn-ghost btn-sm">Скасувати</button>
+            <button id="btn-save-plane" type="button" class="btn btn-primary btn-sm">Зберегти</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Tools -->
+    <div class="tool-dock">
+      <div class="canvas-toolbar glass-panel" role="toolbar" aria-label="Керування полотном">
+        <button type="button" class="tool-btn active" data-tool="select" aria-pressed="true" title="Вибір фрагмента"><svg class="icon"><use href="#i-cursor" /></svg><span>Вибір</span></button>
+        <button type="button" class="tool-btn" data-tool="pan" aria-pressed="false" title="Панорама"><svg class="icon"><use href="#i-hand" /></svg><span>Панорама</span></button>
+        <button type="button" class="tool-btn not-audit" data-tool="rotate" aria-pressed="false" title="Повернути фрагмент вручну"><svg class="icon"><use href="#i-rotate" /></svg><span>Поворот</span></button>
+        <button type="button" class="tool-btn only-audit" data-tool="measure" aria-pressed="false" title="Виміряти відстань"><svg class="icon"><use href="#i-ruler" /></svg><span>Рулетка</span></button>
+        <button type="button" class="tool-btn" id="btn-compare" aria-pressed="false" title="Порівняти з архівом"><svg class="icon"><use href="#i-compare" /></svg><span>Порівняння</span></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button id="btn-zoom-out" type="button" class="tool-btn" aria-label="Зменшити"><svg class="icon"><use href="#i-minus" /></svg></button>
+        <span class="zoom-readout" id="zoom-readout">100%</span>
+        <button id="btn-zoom-in" type="button" class="tool-btn" aria-label="Збільшити"><svg class="icon"><use href="#i-plus" /></svg></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button id="btn-zoom-fit" type="button" class="tool-btn" title="Вмістити полотно"><svg class="icon"><use href="#i-fit" /></svg><span>Вмістити</span></button>
+        <button id="btn-toggle-inspector" type="button" class="tool-btn not-audit" aria-pressed="false" title="Сховати або показати бічні панелі"><svg class="icon"><use href="#i-panels" /></svg><span>Панелі</span></button>
+        <button type="button" class="tool-btn only-building not-audit active" id="btn-wireframe" aria-pressed="true" title="Каркас площин"><svg class="icon"><use href="#i-frame" /></svg><span>Каркас</span></button>
+      </div>
+    </div>
+
+    <!-- Bottom fragment strip -->
+    <section class="fragment-strip glass-panel" aria-label="Стрічка фрагментів">
+      <div class="strip-header">
+        <h2 class="strip-title"><span id="strip-label">Фрагменти</span> <span class="count" id="strip-count">(0)</span></h2>
+        <div class="status-filter" id="status-filter-bar" role="group" aria-label="Фільтр стрічки за станом">
+          <button type="button" class="status-chip" data-filter="confirmed" aria-pressed="false"><span class="dot dot-confirmed"></span><span class="chip-caption">Готові</span><strong id="cnt-confirmed">0</strong></button>
+          <button type="button" class="status-chip" data-filter="proposed" aria-pressed="false"><span class="dot dot-proposed"></span><span class="chip-caption">Перевірка</span><strong id="cnt-proposed">0</strong></button>
+          <button type="button" class="status-chip" data-filter="unmatched" aria-pressed="false"><span class="dot dot-unmatched"></span><span class="chip-caption">Без місця</span><strong id="cnt-unmatched">0</strong></button>
+          <button type="button" class="status-chip" data-filter="rejected" aria-pressed="false"><span class="dot dot-rejected"></span><span class="chip-caption">Відхилені</span><strong id="cnt-rejected">0</strong></button>
+          <button type="button" class="status-chip" data-filter="quarantine" aria-pressed="false"><svg class="icon"><use href="#i-warn" /></svg><span class="chip-caption">Карантин</span><strong id="cnt-quarantine">0</strong></button>
+        </div>
+        <label class="checkbox-inline split-multi-toggle" title="Автоматично розділити фото з кількома уламками на окремі фрагменти">
+          <input type="checkbox" id="toggle-split-multi" />
+          <span>Розділяти кадр</span>
+        </label>
+        <button id="btn-neighbours" type="button" class="link-btn hidden" title="Знайти уламки, що стикуються краями, без архівного фото">Сусіди</button>
+        <button id="btn-analyze-all" type="button" class="link-btn hidden">Аналізувати нові</button>
+        <button id="btn-clear-filter" type="button" class="link-btn hidden">Показати всі</button>
+      </div>
+      <div class="strip-row">
+        <div id="fragment-list" class="fragment-list" role="listbox" aria-label="Список фрагментів"></div>
+        <button id="btn-upload-fragments" type="button" class="add-card"><svg class="icon"><use href="#i-plus" /></svg>Додати</button>
+      </div>
+    </section>
+
+    <!-- Right inspector: canvas mode -->
+    <aside id="right-inspector" class="right-inspector glass-panel" aria-label="Інспектор активного фрагмента">
+      <p id="inspector-empty" class="note inspector-empty">Оберіть фрагмент у стрічці, щоб перевірити його позицію.</p>
+
+      <div id="inspector-content" class="inspector-content hidden">
+        <div class="inspector-body">
+        <div class="inspector-head">
+          <div>
+            <h2 class="inspector-code" id="insp-code"></h2>
+            <span class="note" id="insp-type"></span>
+          </div>
+          <span class="state-badge" id="insp-state-badge"></span>
+        </div>
+
+        <div class="cutout-stage">
+          <img id="insp-cutout-img" alt="Вирізаний фрагмент без фону" />
+          <button id="btn-edit-frag-mask" type="button" class="mask-edit-pill" title="Відредагувати маску пензлем">Маска</button>
+          <span id="insp-mask-warn" class="mask-warn hidden"></span>
+        </div>
+
+        <div class="score" title="Частка пар точок, узгоджених RANSAC. Це не ймовірність правильного розміщення.">
+          <svg class="ring" viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="18" /><circle id="insp-ring" class="ring-value" cx="22" cy="22" r="18" pathLength="100" />
+          </svg>
+          <div><strong id="insp-ratio">—</strong><span class="note">Узгоджені пари</span></div>
+        </div>
+
+        <div class="insp-rows">
+          <div class="insp-row"><span>RANSAC</span><strong id="insp-inliers">—</strong></div>
+          <div class="insp-row"><span>Похибка</span><strong id="insp-error">—</strong></div>
+          <div class="insp-row"><span><svg class="icon"><use href="#i-rotate" /></svg>Поворот у кадрі</span><strong id="insp-rotation">—</strong></div>
+          <div class="insp-row"><span><svg class="icon"><use href="#i-scale" /></svg>Масштаб</span><strong id="insp-scale">—</strong></div>
+          <div class="insp-row only-building"><span>Yaw / Pitch / Roll</span><strong>Недоступно</strong></div>
+          <div class="insp-row only-building"><label for="insp-plane-select"><svg class="icon"><use href="#i-plane" /></svg>Площина</label><select id="insp-plane-select" class="inline-select"></select></div>
+        </div>
+
+        <div id="insp-reason-box" class="reason-box hidden"></div>
+
+        <div id="candidates-bar" class="candidates-bar hidden">
+          <span class="note">Можливі позиції</span>
+          <div id="candidates-list" class="segmented"></div>
+        </div>
+
+        <div class="archive-card">
+          <div class="card-head">
+            <h3 class="card-title">Оригінал (Архів)</h3>
+            <input id="ref-opacity-slider" class="slider" type="range" min="15" max="100" value="100" aria-label="Видимість основи на полотні" title="Видимість основи на полотні" />
+          </div>
+          <div class="minimap-frame" id="minimap-frame"><canvas id="minimap-canvas"></canvas></div>
+        </div>
+        </div>
+
+        <div class="inspector-foot">
+        <div class="analyze-bar" id="analyze-bar">
+          <select id="method-select" class="inline-select" aria-label="Метод зіставлення">
+            <option value="auto">Авто</option>
+            <option value="sift">SIFT + RANSAC</option>
+            <option value="disk_lightglue">DISK + LightGlue</option>
+          </select>
+          <button id="btn-run-match" type="button" class="btn btn-primary">Знайти місце</button>
+        </div>
+
+        <div id="manual-adjust-panel" class="manual-panel hidden">
+          <span class="note">Тягніть фрагмент на полотні або користуйтеся стрілками: 1 px, із Shift 10 px.</span>
+          <div class="manual-grid">
+            <button type="button" class="nudge-btn" data-nudge="dx:-1" aria-label="Ліворуч на 1 px">←</button>
+            <button type="button" class="nudge-btn" data-nudge="dx:1" aria-label="Праворуч на 1 px">→</button>
+            <button type="button" class="nudge-btn" data-nudge="dy:-1" aria-label="Вгору на 1 px">↑</button>
+            <button type="button" class="nudge-btn" data-nudge="dy:1" aria-label="Вниз на 1 px">↓</button>
+            <button type="button" class="nudge-btn" data-nudge="rot:-1">−1°</button>
+            <button type="button" class="nudge-btn" data-nudge="rot:1">+1°</button>
+            <button type="button" class="nudge-btn" data-nudge="scale:-0.01">−1%</button>
+            <button type="button" class="nudge-btn" data-nudge="scale:0.01">+1%</button>
+          </div>
+          <input id="manual-comment-input" type="text" placeholder="Коментар до правки" aria-label="Коментар до правки" />
+          <div class="btn-row">
+            <button id="btn-cancel-manual" type="button" class="btn btn-ghost">Відкинути</button>
+            <button id="btn-save-manual" type="button" class="btn btn-confirm">Зберегти</button>
+          </div>
+        </div>
+
+        <div class="decision-actions" id="decision-actions">
+          <button id="btn-confirm" type="button" class="btn btn-confirm"><svg class="icon"><use href="#i-check" /></svg>Підтвердити</button>
+          <button id="btn-quarantine-review" type="button" class="btn btn-warning hidden">Зняти карантин</button>
+          <button id="btn-reopen" type="button" class="btn btn-ghost hidden">Повернути на перевірку</button>
+          <button id="btn-adjust" type="button" class="btn btn-ghost"><svg class="icon"><use href="#i-pencil" /></svg>Ручне коригування</button>
+          <button id="btn-reject" type="button" class="btn btn-danger"><svg class="icon"><use href="#i-x" /></svg>Відхилити</button>
+          <div class="util-row">
+            <button id="btn-try-on" type="button" class="link-btn"><svg class="icon"><use href="#i-play" /></svg>Приміряти</button>
+            <button id="btn-rerun" type="button" class="link-btn"><svg class="icon"><use href="#i-search" /></svg>Повторити</button>
+            <button id="btn-undo" data-ctx="undo" type="button" class="link-btn" title="Скасувати останнє рішення (Ctrl+Z)"><svg class="icon"><use href="#i-undo" /></svg>Скасувати</button>
+          </div>
+        </div>
+
+        </div>
+      </div>
+    </aside>
+
+    <!-- Audit mode: left -->
+    <aside class="audit-left glass-panel" id="audit-left" aria-label="Аудит втрат та хронологія">
+      <h2 class="panel-title">Аудит втрат та хронологія</h2>
+      <div class="panel-body">
+        <ol id="audit-timeline" class="timeline"></ol>
+        <div id="audit-tiles" class="audit-tiles"></div>
+        <button type="button" id="audit-versus" class="versus" title="Порівняти на полотні">
+          <span><img id="versus-archive" alt="Архівний еталон" /><em>Архів</em></span>
+          <span><img id="versus-current" alt="Поточний стан" /><em id="versus-current-label"></em></span>
+          <b aria-hidden="true">VS</b>
+        </button>
+        <div class="layer-chips" role="group" aria-label="Видимість шарів">
+          <label class="layer-chip chip-fact"><input type="checkbox" id="toggle-layer-fact" checked /><span class="dot dot-fact"></span>Факт</label>
+          <label class="layer-chip chip-loss"><input type="checkbox" id="toggle-layer-loss" checked /><span class="dot dot-loss"></span>Втрати</label>
+          <label class="layer-chip chip-hyp"><input type="checkbox" id="toggle-layer-hyp" /><span class="dot dot-hyp"></span>Гіпотеза</label>
+        </div>
+        <details class="tile library" open>
+          <summary class="card-head">
+            <h3 class="card-title">Документація вузлів <span class="count" id="nodes-count">(0)</span></h3>
+            <svg class="icon icon-toggle"><use href="#i-chevron" /></svg>
+          </summary>
+          <div id="nodes-grid" class="library-grid"></div>
+        </details>
+      </div>
+    </aside>
+
+    <!-- Audit mode: right -->
+    <aside class="audit-right glass-panel" id="audit-right" aria-label="Аналіз руйнувань">
+      <h2 class="panel-title">Аналіз руйнувань та версії</h2>
+      <div class="panel-body">
+        <div>
+          <h3 class="audit-object" id="audit-object"></h3>
+          <span class="state-badge" id="audit-badge"></span>
+        </div>
+        <section id="loss-editor" class="loss-editor hidden" aria-labelledby="loss-editor-title">
+          <h3 id="loss-editor-title">Виправлення карти втрат</h3>
+          <p class="note" id="loss-hint"></p>
+          <div class="segmented" role="group" aria-label="Дія">
+            <button type="button" class="seg-btn" data-loss-action="add" title="Клавіша 1">Додати</button>
+            <button type="button" class="seg-btn" data-loss-action="erase" title="Клавіша 2">Стерти</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Інструмент">
+            <button type="button" class="seg-btn" data-loss-shape="brush" title="Клавіша B">Пензель</button>
+            <button type="button" class="seg-btn" data-loss-shape="lasso" title="Клавіша L">Ласо</button>
+          </div>
+          <div class="segmented" role="group" aria-label="Фото під картою">
+            <button type="button" class="seg-btn" data-loss-photo="now">Зараз</button>
+            <button type="button" class="seg-btn" data-loss-photo="archive">Архів</button>
+          </div>
+          <label class="loss-size"><span>Розмір пензля</span><output id="out-loss-size"></output><input class="slider slider-loss" type="range" id="loss-size" /></label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-loss-undo" title="Ctrl+Z"><svg class="icon"><use href="#i-undo" /></svg>Назад</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-loss-redo" title="Ctrl+Shift+Z"><svg class="icon flip"><use href="#i-undo" /></svg>Вперед</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-loss-auto">Повернути автоматичну карту</button>
+          <dl class="loss-delta">
+            <dt>Втрачено було</dt><dd id="loss-before"></dd>
+            <dt>Втрачено стане</dt><dd id="loss-after"></dd>
+          </dl>
+          <label class="loss-reason"><span>Причина, щонайменше 3 символи</span><input id="loss-reason" type="text" maxlength="300" placeholder="Наприклад: тінь, а не втрата" /></label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="btn-loss-cancel">Скасувати</button>
+            <button type="button" class="btn btn-confirm" id="btn-loss-save">Зберегти</button>
+          </div>
+        </section>
+        <section id="area-editor" class="loss-editor hidden" aria-labelledby="area-editor-title">
+          <h3 id="area-editor-title"></h3>
+          <p class="note" id="area-hint"></p>
+          <dl class="loss-delta">
+            <dt>Точок</dt><dd id="area-points"></dd>
+            <dt>Частка фото</dt><dd id="area-share"></dd>
+            <dt>Площа</dt><dd id="area-size"></dd>
+          </dl>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-area-undo" title="Ctrl+Z"><svg class="icon"><use href="#i-undo" /></svg>Назад</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-area-delete" title="Delete"><svg class="icon"><use href="#i-trash" /></svg>Точку</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-area-remove">Рахувати від усього фото</button>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="btn-area-cancel">Скасувати</button>
+            <button type="button" class="btn btn-confirm" id="btn-area-save">Зберегти</button>
+          </div>
+        </section>
+        <section id="scale-editor" class="loss-editor hidden" aria-labelledby="scale-editor-title">
+          <h3 id="scale-editor-title">Масштаб фото</h3>
+          <p class="note">Проведіть лінію вздовж елемента з відомим розміром. Довша лінія дає точніший масштаб, а кінці можна перетягнути.</p>
+          <dl class="loss-delta">
+            <dt>Лінія на фото</dt><dd id="scale-line"></dd>
+            <dt>Розмір еталона</dt><dd id="scale-preview"></dd>
+          </dl>
+          <div class="loss-reason">
+            <label for="scale-length">Справжня довжина</label>
+            <div class="length-row">
+              <input id="scale-length" type="text" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="Наприклад: 120" />
+              <select id="scale-unit" aria-label="Одиниця довжини"><option value="0.001">мм</option><option value="0.01" selected>см</option><option value="1">м</option></select>
+            </div>
+          </div>
+          <label class="loss-reason"><span>Звідки розмір, необов’язково</span><input id="scale-note" type="text" maxlength="300" placeholder="Наприклад: обмір, креслення" /></label>
+          <p class="note">Площа точна для фото, знятого прямо навпроти, і лише в площині стіни. Перспективу не виправлено.</p>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-scale-remove">Прибрати масштаб</button>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="btn-scale-cancel">Скасувати</button>
+            <button type="button" class="btn btn-confirm" id="btn-scale-save">Зберегти</button>
+          </div>
+        </section>
+        <div id="audit-bars" class="audit-bars"></div>
+        <div class="audit-sliders">
+          <label><span>Шар фактів (вціліле)</span><output id="out-fact"></output><input class="slider slider-fact" type="range" id="opacity-layer-fact" min="0" max="100" value="100" /></label>
+          <label><span>Карта втрат</span><output id="out-loss"></output><input class="slider slider-loss" type="range" id="opacity-layer-loss" min="0" max="100" value="85" /></label>
+          <label><span>Гіпотетичний шар</span><output id="out-hyp"></output><input class="slider slider-hyp" type="range" id="opacity-layer-hyp" min="0" max="100" value="45" /></label>
+        </div>
+        <section id="hyp-tools" class="loss-editor hyp-tools" aria-labelledby="hyp-title">
+          <h3 id="hyp-title">Відновлення втраченого</h3>
+          <div class="segmented" role="group" aria-labelledby="hyp-title">
+            <button type="button" class="seg-btn" data-hyp-method="lines" title="Лише контури з архіву">Лінії</button>
+            <button type="button" class="seg-btn" data-hyp-method="archive" title="Перенести втрачене з архівного фото">Архів</button>
+            <button type="button" class="seg-btn" data-hyp-method="symmetry" title="Скопіювати з уцілілої симетричної або повторюваної частини">Симетрія</button>
+          </div>
+          <p class="note" id="hyp-note" aria-live="polite"></p>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-hyp-download"><svg class="icon"><use href="#i-download" /></svg>Завантажити гіпотезу, PNG</button>
+        </section>
+        <div class="decision-actions">
+          <button type="button" class="btn btn-ghost" id="btn-add-snapshot"><svg class="icon"><use href="#i-plus" /></svg>Додати новий стан</button>
+          <button type="button" class="btn btn-ghost" id="btn-audit-print"><svg class="icon"><use href="#i-print" /></svg>Друк звіту про втрати</button>
+        </div>
+        <div class="tile object-status" id="audit-status"></div>
+      </div>
+      <div class="decision-actions panel-foot">
+          <button type="button" class="btn btn-ghost" id="btn-edit-loss"><svg class="icon"><use href="#i-pencil" /></svg>Виправити карту втрат</button>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="btn-area" title="Обвести об’єкт, від якого рахувати відсотки й площі"><svg class="icon"><use href="#i-plane" /></svg>Контур</button>
+            <button type="button" class="btn btn-ghost" id="btn-scale" title="Задати справжні розміри для м², мм і см"><svg class="icon"><use href="#i-ruler" /></svg>Масштаб</button>
+          </div>
+          <button type="button" class="btn btn-gradient" id="btn-audit-protocol"><svg class="icon"><use href="#i-download" /></svg>Експорт протоколу</button>
+      </div>
+    </aside>
+  </div>
+
+  <section id="print-report" class="print-report" aria-hidden="true"></section>
+
+  <!-- Hidden File Inputs -->
+  <input id="input-ref-file" type="file" accept=".jpg,.jpeg,.png" class="sr-only" />
+  <input id="input-frag-files" type="file" accept=".jpg,.jpeg,.png" multiple class="sr-only" />
+  <input id="input-snapshot-file" type="file" accept=".jpg,.jpeg,.png" class="sr-only" />
+
+  <!-- Modal: Projects Manager -->
+  <dialog id="modal-projects" class="studio-dialog glass-panel">
+    <div class="dialog-head">
+      <h2>Проєкти</h2>
+      <button type="button" class="close-dialog-btn" data-close="modal-projects" aria-label="Закрити"><svg class="icon"><use href="#i-x" /></svg></button>
+    </div>
+    <div class="projects-list-wrap">
+      <ul id="projects-list" class="projects-list"></ul>
+    </div>
+    <hr class="dialog-sep" />
+    <form id="form-create-project" class="dialog-form">
+      <h3>Новий проєкт</h3>
+      <label>
+        <span>Назва твору або об’єкта (до 100 символів)</span>
+        <input id="new-proj-title" type="text" required maxlength="100" placeholder="Наприклад: Птах сонця" />
+      </label>
+      <div class="form-row-2">
+        <label>
+          <span>Режим роботи</span>
+          <select id="new-proj-domain">
+            <option value="mosaic">Мозаїки / вітражі</option>
+            <option value="building">Будівлі / фасади</option>
+          </select>
+        </label>
+        <label>
+          <span>Джерело еталона та права</span>
+          <input id="new-proj-source" type="text" maxlength="300" placeholder="Архівне фото / власна зйомка" />
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary">Створити проєкт</button>
+    </form>
+  </dialog>
+
+  <!-- Modal: RANSAC Evidence Viewer (E01 / E02) -->
+  <dialog id="modal-ransac" class="studio-dialog dialog-wide glass-panel">
+    <div class="dialog-head">
+      <div>
+        <h2>Докази RANSAC <span  id="ransac-frag-code"></span></h2>
+        <p class="note" id="ransac-summary-line">Геометричні відповідності пар точок (не є імовірністю правильного розміщення).</p>
+      </div>
+      <button type="button" class="close-dialog-btn" data-close="modal-ransac" aria-label="Закрити"><svg class="icon"><use href="#i-x" /></svg></button>
+    </div>
+    <div class="ransac-controls">
+      <label class="checkbox-inline">
+        <input type="checkbox" id="ransac-show-outliers" checked />
+        <span>Показувати викиди (штрихова лінія)</span>
+      </label>
+      <label class="range-inline">
+        <span>Кількість ліній: <strong  id="ransac-limit-val">80</strong></span>
+        <input class="slider" type="range" id="ransac-line-limit" min="10" max="250" value="80" />
+      </label>
+      <span class="tag" id="ransac-point-inspect">Клікніть пару на полотні для координат</span>
+    </div>
+    <div class="ransac-canvas-wrap">
+      <canvas id="ransac-canvas"></canvas>
+    </div>
+  </dialog>
+
+  <!-- Modal: Chronological Snapshot Upload (L01/L02) -->
+  <dialog id="modal-snapshot" class="studio-dialog glass-panel">
+    <div class="dialog-head">
+      <h2>Зафіксувати хронологічний стан</h2>
+      <button type="button" class="close-dialog-btn" data-close="modal-snapshot" aria-label="Закрити"><svg class="icon"><use href="#i-x" /></svg></button>
+    </div>
+    <form id="form-snapshot" class="dialog-form">
+      <label>
+        <span>Назва стану</span>
+        <input id="snap-label" type="text" required placeholder="Поточний аудит" />
+      </label>
+      <label>
+        <span>Дата фіксації</span>
+        <input id="snap-date" type="date" required  />
+      </label>
+      <label>
+        <span>Джерело зйомки</span>
+        <input id="snap-source" type="text" placeholder="Фотофіксація комісії" />
+      </label>
+      <label>
+        <span>Фото стану (JPEG/PNG)</span>
+        <input id="snap-file" type="file" accept=".jpg,.jpeg,.png" required />
+      </label>
+      <button type="submit" class="btn btn-primary">Вирівняти й побудувати маску втрат</button>
+    </form>
+  </dialog>
+
+  <!-- Modal: questions that need a reason or a choice -->
+  <dialog id="modal-ask" class="studio-dialog glass-panel" aria-labelledby="ask-title">
+    <form id="ask-form" method="dialog">
+      <div class="dialog-head"><h2 id="ask-title"></h2></div>
+      <p class="ask-text" id="ask-text"></p>
+      <div class="dialog-form"><label id="ask-label"><span id="ask-field"></span><input id="ask-input" type="text" maxlength="500" autocomplete="off" /></label></div>
+      <div class="ask-actions" id="ask-actions"></div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Fragment Mask Brush Editor (P1) -->
+  <dialog id="modal-mask-editor" class="studio-dialog dialog-wide glass-panel">
+    <div class="dialog-head">
+      <h2>Редактор маски фрагмента <span id="mask-editor-code"></span></h2>
+      <button type="button" class="close-dialog-btn" data-mask-close aria-label="Закрити"><svg class="icon"><use href="#i-x" /></svg></button>
+    </div>
+    <div class="ransac-controls">
+      <div class="segmented" role="group" aria-label="Режим пензля">
+        <button type="button" class="seg-btn" data-mask-mode="add">Додати</button>
+        <button type="button" class="seg-btn" data-mask-mode="erase">Стерти</button>
+      </div>
+      <label class="range-inline">
+        <span>Пензель: <strong id="frag-mask-brush-out">22 px</strong></span>
+        <input class="slider" type="range" id="frag-mask-brush-size" min="4" max="80" value="22" />
+      </label>
+      <button type="button" id="btn-frag-mask-reset" class="btn btn-ghost btn-sm">Скинути</button>
+    </div>
+    <div class="ransac-canvas-wrap mask-canvas-wrap">
+      <canvas id="frag-mask-canvas"></canvas>
+    </div>
+    <div class="dialog-form dialog-foot">
+      <label>
+        <span>Коментар до правки маски</span>
+        <input id="frag-mask-reason" type="text" maxlength="300" placeholder="Наприклад: прибрано тінь праворуч" />
+      </label>
+      <button type="button" id="btn-frag-mask-save" class="btn btn-confirm">Зберегти маску</button>
+    </div>
+  </dialog>
+
+  <!-- Modal: Decision Audit Log (TZ Section 12) -->
+  <dialog id="modal-audit-log" class="studio-dialog glass-panel">
+    <div class="dialog-head">
+      <h2>Журнал рішень</h2>
+      <button type="button" class="close-dialog-btn" data-close="modal-audit-log" aria-label="Закрити"><svg class="icon"><use href="#i-x" /></svg></button>
+    </div>
+    <ul id="audit-log-list" class="audit-log"></ul>
+  </dialog>
+
+  <!-- Modal: fragments that touch each other, no archive photo needed -->
+  <dialog id="modal-neighbours" class="studio-dialog dialog-wide glass-panel">
+    <div class="dialog-head">
+      <h2>Сусідні уламки</h2>
+      <button type="button" class="close-dialog-btn" data-close="modal-neighbours" aria-label="Закрити"><svg class="icon"><use href="#i-x" /></svg></button>
+    </div>
+    <p class="note">Уламки порівнюються за формою зламу, кольором і малюнком біля краю. Архівне фото не потрібне, але всі уламки мають бути зняті з однакової відстані.</p>
+    <div id="neighbour-groups"></div>
+    <p class="note" id="neighbour-status" role="status"></p>
+    <ul id="neighbour-list" class="neighbour-list"></ul>
+  </dialog>
+
+  <!-- Modal: Pre-Export Assembly Summary (TZ Section 3 & 14.1) -->
+  <dialog id="modal-export-summary" class="studio-dialog glass-panel">
+    <div class="dialog-head">
+      <h2>Підсумок збірки та експорт</h2>
+      <button type="button" class="close-dialog-btn" data-close="modal-export-summary" aria-label="Закрити"><svg class="icon"><use href="#i-x" /></svg></button>
+    </div>
+    <div id="export-summary-body"></div>
+    <div class="decision-actions dialog-foot">
+      <button type="button" id="btn-sum-pdf" class="btn btn-primary">Завантажити PDF-протокол</button>
+      <div class="btn-row">
+        <button type="button" id="btn-sum-png" class="btn btn-ghost">Збірка, PNG</button>
+        <button type="button" id="btn-sum-json" class="btn btn-ghost">Маніфест, JSON</button>
+      </div>
+      <button type="button" id="btn-sum-print" class="btn btn-ghost">Друк із браузера</button>
+    </div>
+  </dialog>
+
+  <!-- Toast Container -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

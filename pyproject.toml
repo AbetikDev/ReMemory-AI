@@ -1,0 +1,34 @@
+[project]
+name = "rememory-ai"
+version = "0.1.0"
+description = "ReMemory AI — Evidence-based digital reconstruction, loss audit, and hypothetical visualization of cultural heritage"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.10.4",
+    "python-multipart==0.0.20",
+    "numpy==1.26.4",
+    "opencv-python-headless==4.10.0.84",
+    "Pillow==11.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "httpx==0.28.1",
+    "ruff==0.8.4",
+]
+dl = [
+    "torch>=2.2.0",
+    "kornia>=0.7.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

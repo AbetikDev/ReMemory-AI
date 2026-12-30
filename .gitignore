@@ -1,0 +1,18 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# data/ holds the test projects and is kept in the repository on purpose
+samples/generated/
+*.sqlite3-wal
+*.sqlite3-shm
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/
+*.log

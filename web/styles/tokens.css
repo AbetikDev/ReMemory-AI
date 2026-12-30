@@ -1,0 +1,178 @@
+/* ReMemory AI: design tokens for the glass studio */
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0-2AF, U+2000-22FF, U+FEFF;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-cyrillic-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+460-48F, U+492-4AF, U+4B2-52F, U+20B4;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Neutral ground: tinted light around the work would distort how its colours are judged */
+  --bg: #1b1d21;
+  --bg-deep: #131518;
+  /* Glass: the backdrop is blurred, saturated and dimmed, so text keeps 4.5:1 even over white */
+  --glass-tint: rgba(88, 95, 110, 0.4);
+  --glass-dim: 0.56;
+  --glass-filter: blur(18px) saturate(1.7) brightness(var(--glass-dim));
+  --glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03) 34%, transparent 62%, rgba(255, 255, 255, 0.04));
+  --glass-light:
+    0 1px 2px rgba(3, 7, 18, 0.3),
+    0 18px 44px rgba(3, 7, 18, 0.36);
+  --glass-solid: #1d2538;
+  --glass-edge: rgba(214, 228, 255, 0.2);
+  --glass-edge-strong: rgba(214, 228, 255, 0.42);
+  --fill-1: rgba(214, 228, 255, 0.07);
+  --fill-2: rgba(214, 228, 255, 0.13);
+  --fill-3: rgba(214, 228, 255, 0.2);
+  --selected: rgba(72, 170, 255, 0.34);
+  --line: rgba(214, 228, 255, 0.15);
+
+  --ink: #f3f6fd;
+  --ink-2: #d0d9ea;
+
+  --active: #2fb1ff;
+  --active-ink: #04182b;
+  --cyan: #62dcff;
+  --ok: #2fcb8b;
+  --ok-fill: #0e9f6b;
+  --proposed: #3f9bff;
+  --unmatched: #f4c22f;
+  --danger: #ff6b66;
+  --loss: #ff9f3d;
+  --hyp: #a874ff;
+
+  --font: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --r-lg: 16px;
+  --r-md: 10px;
+  --r-pill: 999px;
+
+  /* Frame geometry, shared by every floating panel */
+  --edge: 20px;
+  --top: 92px;
+  --rail-w: 256px;
+  --insp-w: 292px;
+  --strip-h: 158px;
+
+  --dur: 140ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Over a photograph the tint is neutral, so the glass takes its colour from the stone */
+body[data-domain="building"]:not([data-view="audit"]) {
+  --glass-tint: rgba(34, 40, 54, 0.42);
+  --glass-dim: 0.41;
+  --glass-filter: blur(18px) saturate(1.7) brightness(var(--glass-dim));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}
+body.reduced-motion { --dur: 0ms; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  color: var(--ink);
+  font: 400 13px/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+html { background: var(--bg); }
+body { overflow: hidden; }
+
+button, input, select { font: inherit; color: inherit; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+.sprite { position: absolute; }
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-fill { fill: currentColor; stroke: none; }
+.icon-down { transform: rotate(90deg); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  background: var(--active);
+  color: var(--active-ink);
+  font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.glass-panel, .toast {
+  background: var(--glass-solid);
+  border: 0;
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-light);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel, .toast {
+    background: var(--glass-sheen), var(--glass-tint);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+  /* The island carries its glass on a pseudo-element: a nested menu could not blur the page otherwise */
+  .top-island { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .top-island::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--glass-sheen), var(--glass-tint);
+    box-shadow: var(--glass-light);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-panel, .toast, .top-island::before { outline: 1px solid var(--glass-edge-strong); background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Context visibility */
+.hidden { display: none !important; }
+body:not([data-domain="mosaic"]) .only-mosaic,
+body:not([data-domain="building"]) .only-building,
+body:not([data-view="audit"]) .only-audit,
+body[data-view="audit"] .not-audit { display: none !important; }
