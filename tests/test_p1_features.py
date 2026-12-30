@@ -637,7 +637,7 @@ def test_symmetry_fills_from_surviving_matter_or_refuses():
     assert np.array_equal(archive.image[..., 3] > 0, lost > 0)
 
 
-def test_hypothesis_never_enters_facts(client):
+def test_hypothesis_never_enters_facts(client, monkeypatch):
     """The completion is served as its own layer; coverage and the final PNG do not change (T13)."""
     whole = _facade(mirrored=True)
     ruin = whole.copy()
@@ -662,6 +662,9 @@ def test_hypothesis_never_enters_facts(client):
     assert "hypothesis_archive" in picture.headers["content-disposition"]
     assert cv2.imdecode(np.frombuffer(picture.content, np.uint8), cv2.IMREAD_COLOR).shape[0] > 400
     assert client.get(f"{url}?method=magic").status_code == 422
+    monkeypatch.setattr("api.routes.lama_ready", lambda: False)
+    refused = client.get(f"{url}?method=ai")
+    assert refused.status_code == 409 and "scripts.weights" in refused.text
 
     rev = client.put(
         f"/api/v1/projects/{pid}/layers",
@@ -690,3 +693,49 @@ def test_small_shard_does_not_fit_into_hollow_of_a_big_one():
         (name, np.full((*mask.shape, 3), 150, np.uint8), mask) for name, mask in (("big", big), ("small", small))
     ]
     assert find_neighbours(photos) == []
+
+
+def test_ai_paints_only_what_symmetry_left(monkeypatch):
+    """Copied pixels stay as they are; the invented ones are reported and outlined."""
+    from vision.hypothesis import complete_from_symmetry, complete_with_ai, mark_invented
+
+    now = _facade(mirrored=True)
+    lost = np.zeros(now.shape[:2], np.uint8)
+    lost[90:300, 520:680] = 255
+    lost[150:220, 150:260] = 255  # the mirror twin is lost as well, so symmetry cannot help here
+    now[lost > 0] = (90, 110, 130)
+    asked = []
+
+    def paint(image, hole):
+        asked.append(hole.copy())
+        return np.full_like(image, 7)
+
+    monkeypatch.setattr("vision.inpaint.paint_hole", paint)
+    copied, made = complete_from_symmetry(now, lost), complete_with_ai(now, lost)
+    known = copied.image[..., 3] > 0
+    assert known.any() and (made.image[known] == copied.image[known]).all()
+    assert (asked[0] == ((lost > 0) & ~known)).all()
+    assert (made.image[made.invented, :3] == 7).all()
+    assert made.filled_percent == 100.0 and not made.image[lost == 0].any()
+    assert made.sources[-1]["kind"] == "ai" and 0 < made.sources[-1]["share_percent"] < 100
+    marked = mark_invented(made)
+    away = known & (cv2.dilate(made.invented.astype(np.uint8), np.ones((9, 9), np.uint8)) == 0)
+    assert (marked[away] == made.image[away]).all() and (marked != made.image).any()
+
+
+def test_lama_continues_a_plain_surface():
+    from vision.weights import lama_ready
+
+    if not lama_ready():
+        pytest.skip("LaMa weights are not installed")
+    from vision.inpaint import paint_hole
+
+    wall = np.full((256, 320, 3), (120, 170, 200), np.uint8)
+    wall[120:136] = (60, 80, 90)  # a cornice that runs through the hole
+    hole = np.zeros((256, 320), bool)
+    hole[90:170, 130:190] = True
+    ruin = wall.copy()
+    ruin[hole] = (30, 30, 30)
+    painted = paint_hole(ruin, hole)
+    assert (painted[~hole] == ruin[~hole]).all()
+    assert np.abs(painted[hole].astype(int) - wall[hole]).mean() < 20

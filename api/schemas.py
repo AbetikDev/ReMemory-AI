@@ -74,7 +74,7 @@ class LayersUpdate(BaseModel):
     loss_audit_opacity: float = Field(default=0.85, ge=0.0, le=1.0)
     hypothesis_enabled: bool = False
     hypothesis_opacity: float = Field(default=0.45, ge=0.0, le=1.0)
-    hypothesis_method: Literal["lines", "archive", "symmetry"] = "lines"
+    hypothesis_method: Literal["lines", "archive", "symmetry", "ai"] = "lines"
 
 
 class NeighbourDecision(BaseModel):

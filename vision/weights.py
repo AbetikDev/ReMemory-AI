@@ -1,9 +1,10 @@
-"""Pinned DISK + LightGlue weights: where they live, how to fetch and check them (TZ 11.2)."""
+"""Pinned weights of DISK + LightGlue and LaMa: where they live, how to fetch and check them (TZ 11.2)."""
 
 from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from importlib.util import find_spec
 from pathlib import Path
 
 
@@ -27,6 +28,13 @@ WEIGHTS = (
     ),
 )
 
+# "Big LaMa" (Apache 2.0), used only by the "AI" hypothesis
+LAMA = Weight(
+    "big-lama.pt",
+    "https://github.com/Sanster/models/releases/download/add_big_lama/big-lama.pt",
+    "344c77bbcb158f17dd143070d1e789f38a66c04202311ae3a258ef66667a9ea9",
+)
+
 
 def weights_dir() -> Path:
     import torch
@@ -37,6 +45,13 @@ def weights_dir() -> Path:
 def weights_present() -> bool:
     """Quick check before an analysis, so that it never starts a download."""
     return all((weights_dir() / w.file_name).is_file() for w in WEIGHTS)
+
+
+def lama_ready() -> bool:
+    """Whether the "AI" hypothesis can run: PyTorch is installed and the weights are in place."""
+    if find_spec("torch") is None:
+        return False
+    return (weights_dir() / LAMA.file_name).is_file()
 
 
 def is_intact(weight: Weight) -> bool:

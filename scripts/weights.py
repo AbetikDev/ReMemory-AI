@@ -1,4 +1,4 @@
-"""Fetch and check the DISK + LightGlue weights (TZ 11.2).
+"""Fetch and check the weights of DISK + LightGlue and LaMa (TZ 11.2).
 
 Usage:
     .venv/bin/python -m scripts.weights           # download what is missing, then check
@@ -10,11 +10,11 @@ from __future__ import annotations
 import argparse
 import sys
 
-from vision.weights import WEIGHTS, is_intact, weights_dir
+from vision.weights import LAMA, WEIGHTS, is_intact, weights_dir
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="DISK + LightGlue weights")
+    parser = argparse.ArgumentParser(description="DISK + LightGlue and LaMa weights")
     parser.add_argument("--check", action="store_true", help="only check, download nothing")
     args = parser.parse_args()
     try:
@@ -26,7 +26,7 @@ def main() -> int:
 
     folder = weights_dir()
     failed = False
-    for weight in WEIGHTS:
+    for weight in (*WEIGHTS, LAMA):
         if not is_intact(weight) and not args.check:
             folder.mkdir(parents=True, exist_ok=True)
             print(f"Завантаження {weight.file_name}…")

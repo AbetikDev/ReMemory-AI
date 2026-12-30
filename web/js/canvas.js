@@ -590,7 +590,7 @@ function drawAudit(proj, refImg, frame) {
   if (split.box && (showLoss || showHyp)) {
     const cx = frame.x + frame.w * split.box.cx;
     if (showLoss) tag(tr`Зона руйнування (${pct(loss)})`, "#ff9f3d", cx, frame.y + frame.h * split.box.y0 - 8);
-    if (showHyp) tag({ archive: tr("Гіпотеза за архівом"), symmetry: tr("Гіпотеза за симетрією") }[method] || tr("Лінії архіву в зоні втрат"), "#a874ff", cx, frame.y + frame.h * split.box.y1 - 12);
+    if (showHyp) tag({ archive: tr("Гіпотеза за архівом"), symmetry: tr("Гіпотеза за симетрією"), ai: tr("Гіпотеза з участю ШІ") }[method] || tr("Лінії архіву в зоні втрат"), "#a874ff", cx, frame.y + frame.h * split.box.y1 - 12);
   }
   drawMeasure();
 }

@@ -56,7 +56,7 @@ export function renderHypothesis() {
   const info = figures.get(key);
   button.classList.toggle("hidden", !info?.filled_percent);
   if (!info) {
-    note.textContent = tr("Обчислення…");
+    note.textContent = method === "ai" ? tr("ШІ домальовує, зазвичай до 10 секунд…") : tr("Обчислення…");
     api
       .getHypothesis(proj, snap, method)
       .then((res) => {
@@ -71,7 +71,14 @@ export function renderHypothesis() {
   note.textContent = describe(info);
 }
 
-function describe({ method, filled_percent, similarity }) {
+function describe({ method, filled_percent, similarity, sources }) {
+  const painted = sources.find((s) => s.kind === "ai")?.share_percent;
+  if (painted) {
+    const ai = decimal(painted.toFixed(0));
+    return painted >= 100
+      ? tr("Симетрії немає, тому всі втрати домалював ШІ (рожевий контур). Він продовжує кольори й лінії навколо, але не знає, що там було.")
+      : tr`За симетрією ${decimal((100 - painted).toFixed(0))}% втрат, ШІ домалював ${ai}% (рожевий контур). Він не знає, що там було: це припущення, а не факт.`;
+  }
   if (method === "archive") return tr("Втрачене перенесено з архівного фото, тон підігнано до вцілілого. Це припущення, а не факт.");
   if (!filled_percent) return tr("Симетричної або повторюваної вцілілої частини не знайдено, тому зона лишається порожньою.");
   const share = decimal(filled_percent.toFixed(0));

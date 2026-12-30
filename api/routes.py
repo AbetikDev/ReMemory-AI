@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from functools import lru_cache
+from threading import Lock
 from typing import Any
 
 import cv2
@@ -34,6 +35,8 @@ from vision.hypothesis import (
     Hypothesis,
     complete_from_archive,
     complete_from_symmetry,
+    complete_with_ai,
+    mark_invented,
     stamp_hypothesis,
 )
 from vision.exporter import (
@@ -55,6 +58,7 @@ from vision.preprocess import (
     split_multiple_fragments,
 )
 from vision.neighbours import find_neighbours
+from vision.weights import lama_ready
 
 
 @lru_cache(maxsize=256)
@@ -948,13 +952,39 @@ def build_router(
         aligned_cache[cache_key] = buf.tobytes()
         return Response(aligned_cache[cache_key], media_type="image/png", headers=headers)
 
+    hypothesis_lock = Lock()  # the page asks for figures and picture at once; compute them once
     hypothesis_cache: dict[tuple[str, ...], tuple[Hypothesis, np.ndarray]] = {}
+
+    def _complete_losses(proj: dict[str, Any], snap: dict[str, Any], method: str) -> tuple[Hypothesis, np.ndarray]:
+        """The completion and today's photo in the frame of the reference."""
+        area, ref = proj["work_area"], proj["reference"]
+        ref_bgr, snap_bgr = (
+            cv2.imread(str(file_store.resolve_key(a["work_storage_key"] or a["storage_key"])))
+            for a in (ref, repo.get_asset(snap["asset_id"]))
+        )
+        lost = cv2.imread(
+            str(file_store.resolve_key(repo.get_asset(snap["loss_mask_asset_id"])["storage_key"])),
+            cv2.IMREAD_GRAYSCALE,
+        )
+        if ref_bgr is None or snap_bgr is None or lost is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Asset file missing")
+        now, _, _ = align_snapshot_to_reference(ref_bgr, snap_bgr)
+        counted = None
+        if area:
+            counted = np.zeros(lost.shape, np.uint8)
+            scale = np.array([lost.shape[1] / ref["width"], lost.shape[0] / ref["height"]])
+            outline = np.round(np.array(area["polygon_xy"]) * scale).astype(np.int32)
+            cv2.fillPoly(counted, [outline], 255)
+        if method == "archive":
+            return complete_from_archive(ref_bgr, now, lost, counted), now
+        complete = complete_with_ai if method == "ai" else complete_from_symmetry
+        return complete(now, lost, counted), now
 
     @router.get("/projects/{project_id}/snapshots/{snapshot_id}/hypothesis")
     def get_hypothesis(
         project_id: str,
         snapshot_id: str,
-        method: str = Query(..., pattern="^(archive|symmetry)$"),
+        method: str = Query(..., pattern="^(archive|symmetry|ai)$"),
         view: str = Query(default="info", pattern="^(info|layer|picture)$"),
         lang: str = Query(default="uk", pattern="^(uk|en)$"),
     ) -> Any:
@@ -964,38 +994,19 @@ def build_router(
             snap = next((s for s in proj["snapshots"] if s["id"] == snapshot_id), None)
             if snap is None or not proj["reference"] or not snap["loss_mask_asset_id"]:
                 raise NotFoundError(f"Snapshot {snapshot_id} not found")
+            if method == "ai" and not lama_ready():
+                raise ConflictError("Модель ШІ не встановлено. Виконайте: python -m scripts.weights")
         except Exception as exc:
             _handle_domain_error(exc)
             raise
         area, ref = proj["work_area"], proj["reference"]
         key = (ref["id"], snap["asset_id"], snap["loss_mask_asset_id"], area["id"] if area else "", method)
-        if key not in hypothesis_cache:
-            ref_bgr, snap_bgr = (
-                cv2.imread(str(file_store.resolve_key(a["work_storage_key"] or a["storage_key"])))
-                for a in (ref, repo.get_asset(snap["asset_id"]))
-            )
-            lost = cv2.imread(
-                str(file_store.resolve_key(repo.get_asset(snap["loss_mask_asset_id"])["storage_key"])),
-                cv2.IMREAD_GRAYSCALE,
-            )
-            if ref_bgr is None or snap_bgr is None or lost is None:
-                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Asset file missing")
-            now, _, _ = align_snapshot_to_reference(ref_bgr, snap_bgr)
-            counted = None
-            if area:
-                counted = np.zeros(lost.shape, np.uint8)
-                scale = np.array([lost.shape[1] / ref["width"], lost.shape[0] / ref["height"]])
-                outline = np.round(np.array(area["polygon_xy"]) * scale).astype(np.int32)
-                cv2.fillPoly(counted, [outline], 255)
-            made = (
-                complete_from_archive(ref_bgr, now, lost, counted)
-                if method == "archive"
-                else complete_from_symmetry(now, lost, counted)
-            )
-            if len(hypothesis_cache) >= 4:
-                hypothesis_cache.pop(next(iter(hypothesis_cache)), None)
-            hypothesis_cache[key] = (made, now)
-        made, now = hypothesis_cache[key]
+        with hypothesis_lock:
+            if key not in hypothesis_cache:
+                if len(hypothesis_cache) >= 4:
+                    hypothesis_cache.pop(next(iter(hypothesis_cache)))
+                hypothesis_cache[key] = _complete_losses(proj, snap, method)
+            made, now = hypothesis_cache[key]
         if view == "info":
             return {
                 "method": method,
@@ -1004,7 +1015,7 @@ def build_router(
                 "sources": made.sources,
                 "included_in_coverage": False,
             }
-        image = made.image if view == "layer" else stamp_hypothesis(now, made, method, lang)
+        image = mark_invented(made) if view == "layer" else stamp_hypothesis(now, made, method, lang)
         ok, buf = cv2.imencode(".png", image)
         if not ok:
             raise HTTPException(status_code=500, detail="Помилка кодування PNG")

@@ -1,6 +1,7 @@
-"""Hypothetical completion of lost areas (L03): from the archive, or from surviving symmetry.
+"""Hypothetical completion of lost areas (L03, L04): from the archive, surviving symmetry, or AI.
 
-Every filled pixel is copied from a real source, never invented, and what has no source stays empty.
+Archive and symmetry only copy real pixels, and what has no source stays empty. AI is applied after
+symmetry, to the remainder; those pixels are invented and are therefore marked separately.
 The result belongs to the "Hypothesis" layer only and never counts as confirmed coverage.
 """
 
@@ -26,6 +27,7 @@ class Hypothesis:
     filled_percent: float  # share of the lost area
     similarity: float | None
     sources: list[dict[str, Any]] = field(default_factory=list)
+    invented: np.ndarray | None = None  # pixels painted by AI
 
 
 def _relief(gray: np.ndarray, sigma: float) -> np.ndarray:
@@ -192,15 +194,53 @@ def complete_from_symmetry(
     )
 
 
+def complete_with_ai(now_bgr: np.ndarray, lost: np.ndarray, counted: np.ndarray | None = None) -> Hypothesis:
+    """Surviving symmetry first, then AI paints only what symmetry could not explain."""
+    from vision.inpaint import paint_hole
+
+    copied = complete_from_symmetry(now_bgr, lost, counted)
+    lost = lost > 0
+    if counted is not None:
+        lost = lost & (counted > 0)
+    known = copied.image[..., 3] > 0
+    rest = lost & ~known
+    if not rest.any():
+        return copied
+    base = now_bgr.copy()
+    base[known] = copied.image[known, :3]
+    image = copied.image.copy()
+    image[rest, :3] = paint_hole(base, rest)[rest]
+    image[rest, 3] = 255
+    share = round(100.0 * np.count_nonzero(rest) / np.count_nonzero(lost), 1)
+    return Hypothesis(image, 100.0, copied.similarity, [*copied.sources, {"kind": "ai", "share_percent": share}], rest)
+
+
+def mark_invented(made: Hypothesis) -> np.ndarray:
+    """The layer with a pink line around what AI painted."""
+    if made.invented is None:
+        return made.image
+    image = made.image.copy()
+    outline, _ = cv2.findContours(made.invented.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+    line = np.zeros(made.invented.shape, np.uint8)
+    cv2.drawContours(line, outline, -1, 255, max(2, image.shape[1] // 500))
+    image[(line > 0) & (made.image[..., 3] > 0)] = (*_AI_COLOUR, 255)
+    return image
+
+
+_AI_COLOUR = (190, 90, 255)  # BGR
 _STAMP = {
     "uk": {
         "archive": "ГІПОТЕЗА: втрачене показано за архівним фото. Не є підтвердженим станом.",
         "symmetry": "ГІПОТЕЗА: втрачене показано за симетрією вцілілого. Не є підтвердженим станом.",
+        "ai": "ГІПОТЕЗА: у рожевому контурі домальовано ШІ, решта за симетрією. Не є підтвердженим станом.",
+        "ai_only": "ГІПОТЕЗА: втрачене домальовано ШІ. Не є підтвердженим станом.",
         "mark": "ГІПОТЕЗА",
     },
     "en": {
         "archive": "HYPOTHESIS: the lost part is shown from the archive photo. Not a confirmed state.",
         "symmetry": "HYPOTHESIS: the lost part is shown from surviving symmetry. Not a confirmed state.",
+        "ai": "HYPOTHESIS: painted by AI inside the pink line, the rest from symmetry. Not a confirmed state.",
+        "ai_only": "HYPOTHESIS: the lost part is painted by AI. Not a confirmed state.",
         "mark": "HYPOTHESIS",
     },
 }
@@ -215,11 +255,13 @@ def stamp_hypothesis(now_bgr: np.ndarray, made: Hypothesis, method: str, lang: s
     height, width = now_bgr.shape[:2]
     filled = made.image[..., 3] > 0
     out = now_bgr.copy()
-    out[filled] = made.image[filled, :3]
+    out[filled] = mark_invented(made)[filled, :3]
     outline, _ = cv2.findContours(filled.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
     cv2.drawContours(out, outline, -1, (255, 116, 168), max(2, width // 600), cv2.LINE_AA)
 
     text = _STAMP[lang]
+    if made.invented is not None and len(made.sources) == 1:
+        method = "ai_only"
     size = max(14, width // 62)
     foot = round(size * 2.4)
     page = Image.new("RGB", (width, height + foot), (28, 24, 34))
